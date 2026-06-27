@@ -47,11 +47,28 @@ def main():
 
                 response = result.get("answer", "")
 
+                retrieved_docs = result.get("retrieved_docs", [])
             
             st.markdown(response)
 
+            # Expander for live response too
+            if retrieved_docs:
+                with st.expander(f"📚 Retrieved Context ({len(retrieved_docs)} chunks)"):
+                    for i, doc in enumerate(retrieved_docs, start=1):
+                        source = doc.metadata.get("source", "Unknown")
+                        
+                        page = doc.metadata.get("page", "?")
+                        
+                        st.markdown(f"**Chunk {i}** — `{source}` · Page {page}")
+                        
+                        st.caption(doc.page_content)
+                        
+                        if i < len(retrieved_docs):
+                            st.divider()
+
+
             #Persist AI response
-            st.session_state["chat_history"].append({'role':'assistant', 'content': response})
+            st.session_state["chat_history"].append({'role':'assistant', 'content': response, 'retrieved_docs': retrieved_docs })
 
 
 
